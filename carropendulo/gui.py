@@ -20,6 +20,7 @@ class Window:
         self.clock = pygame.time.Clock()
         self.speed = 4
         self.render = True
+        self.show_info = True
 
     # Lee teclado y cierre; devuelve False si hay que salir
     def handle_events(self):
@@ -35,6 +36,8 @@ class Window:
                     self.speed = max(self.speed // 2, 1)
                 if event.key == pygame.K_SPACE:
                     self.render = not self.render
+                if event.key == pygame.K_v:
+                    self.show_info = not self.show_info
         return True
 
     # Convierte la posición del carro en metros a píxeles

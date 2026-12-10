@@ -20,15 +20,14 @@ def side(value):
 
 
 # Describe en texto el estado físico y lo que hace el robot
-def describe(state, action, pushes_right, steps, init_vel):
+def describe(state, recent, share, init_vel):
     x, v, theta, omega = state
-    share = 100 * pushes_right / max(steps, 1)
     return [f"Posición: {abs(x):.2f} m a la {side(x)}",
             f"Velocidad carro: {abs(v):.2f} m/s a la {side(v)}",
             f"Ángulo palo: {abs(math.degrees(theta)):.1f}° a la {side(theta)}",
             f"Giro palo: {abs(math.degrees(omega)):.1f}°/s a la {side(omega)}",
-            f"Acción: empuja a la {side(action - 0.5)}",
-            f"Empujes: {share:.0f}% der. / {100 - share:.0f}% izq.",
+            f"Acción: empuja más a la {side(recent - 50)} ({max(recent, 100 - recent):.0f}%)",
+            f"Empujes totales: {share:.0f}% der. / {100 - share:.0f}% izq.",
             f"Giro inicial: {abs(math.degrees(init_vel)):.0f}°/s a la {side(init_vel)}"]
 
 
@@ -37,22 +36,31 @@ def test():
     policy = Policy()
     policy.load()
     window, env = Window("Prueba de 30 minutos"), make_env()
-    state, steps, fell, pushes_right = reset_env(env), 0, False, 0
-    init_vel, action = state[3], policy.best_action(state)
-    start = time.time()
+    state, steps, fell = reset_env(env), 0, False
+    init_vel, total_right, recent_right, recent_steps = state[3], 0, 0, 0
+    start = last_info = time.time()
+    info, push = [], None
     while window.handle_events():
         target = min(time.time() - start, config.TEST_SECONDS) / config.DT
         while steps < target and not fell:
             action = policy.best_action(state)
             state, _, fell = step_env(env, action)
-            pushes_right += action
+            total_right += action
+            recent_right += action
+            recent_steps += 1
             steps += 1
+        if time.time() - last_info >= config.INFO_REFRESH and recent_steps:
+            recent = 100 * recent_right / recent_steps
+            info = describe(state, recent, 100 * total_right / steps, init_vel)
+            push = int(recent >= 50)
+            last_info, recent_right, recent_steps = time.time(), 0, 0
         balanced = steps * config.DT
         status = "FALLÓ" if fell else "ÉXITO" if balanced >= config.TEST_SECONDS else "Equilibrando..."
         window.begin_frame()
         window.draw_cart(state)
-        window.draw_force(state, action)
         window.draw_text([f"Tiempo restante: {fmt(config.TEST_SECONDS - balanced)}",
-                          f"Tiempo equilibrado: {fmt(balanced)}", status, "Esc: salir"])
-        window.draw_text(describe(state, action, pushes_right, steps, init_vel), config.WIDTH // 2)
+                          f"Tiempo equilibrado: {fmt(balanced)}", status, "v: parámetros   Esc: salir"])
+        if window.show_info and push is not None:
+            window.draw_force(state, push)
+            window.draw_text(info, config.WIDTH // 2)
         window.end_frame()
