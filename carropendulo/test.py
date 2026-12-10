@@ -65,7 +65,9 @@ def test():
         window.draw_cart(state)
         window.draw_text([f"Tiempo restante: {fmt(config.TEST_SECONDS - balanced)}",
                           f"Tiempo equilibrado: {fmt(balanced)}", status, f"Empujones: {nudges}",
-                          "flechas: empujar   v: parámetros", "Esc: salir"])
+                          "flechas: empujar   v: parámetros", "b: exagerar ángulo   Esc: salir"])
+        if window.exaggerate:
+            window.draw_text([f"Ángulo exagerado x{config.EXAGGERATE}"], 15, config.HEIGHT - 45)
         if time.time() - last_nudge < config.INFO_REFRESH:
             window.draw_nudge(state, nudge_dir)
         if window.show_info and push is not None:

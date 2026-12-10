@@ -22,6 +22,7 @@ GHOSTS = 8                     # generaciones anteriores mostradas como fantasma
 # Ventana
 WIDTH, HEIGHT = 900, 560
 FPS = 50
+EXAGGERATE = 4                 # multiplicador visual del ángulo con la tecla b
 INFO_REFRESH = 0.5             # segundos entre actualizaciones del panel de estado
 SCALE = 150                    # píxeles por metro
 BG = (245, 245, 240)

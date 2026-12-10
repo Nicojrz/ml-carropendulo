@@ -7,7 +7,7 @@ import config
 
 GROUND_Y = config.HEIGHT - 120
 POLE_PX = 1.0 * config.SCALE   # el palo de CartPole mide 1 m
-HELP = "+/- velocidad   espacio: ocultar/mostrar   Esc: salir"
+HELP = "+/- velocidad   espacio: ocultar/mostrar   b: exagerar ángulo   Esc: salir"
 
 
 class Window:
@@ -21,6 +21,7 @@ class Window:
         self.speed = 4
         self.render = True
         self.show_info = True
+        self.exaggerate = False
         self.nudge = 0
 
     # Lee teclado y cierre; devuelve False si hay que salir
@@ -39,6 +40,8 @@ class Window:
                     self.render = not self.render
                 if event.key == pygame.K_v:
                     self.show_info = not self.show_info
+                if event.key == pygame.K_b:
+                    self.exaggerate = not self.exaggerate
                 if event.key in (pygame.K_LEFT, pygame.K_RIGHT):
                     self.nudge = -1 if event.key == pygame.K_LEFT else 1
         return True
@@ -55,11 +58,15 @@ class Window:
             x = self.to_px(limit)
             pygame.draw.line(self.screen, config.POLE, (x, GROUND_Y - 20), (x, GROUND_Y + 30), 3)
 
+    # Punta del palo en píxeles; con la tecla b el ángulo se exagera solo en pantalla
+    def pole_top(self, state):
+        theta = state[2] * (config.EXAGGERATE if self.exaggerate else 1)
+        return self.to_px(state[0]) + POLE_PX * math.sin(theta), GROUND_Y - POLE_PX * math.cos(theta)
+
     # Dibuja carro y palo con la transparencia indicada (fantasma si alpha < 255)
     def draw_cart(self, state, alpha=255):
         layer = pygame.Surface((config.WIDTH, config.HEIGHT), pygame.SRCALPHA)
-        x, theta = self.to_px(state[0]), state[2]
-        top = (x + POLE_PX * math.sin(theta), GROUND_Y - POLE_PX * math.cos(theta))
+        x, top = self.to_px(state[0]), self.pole_top(state)
         pygame.draw.rect(layer, (*config.CART, alpha), (x - 30, GROUND_Y - 15, 60, 30))
         pygame.draw.line(layer, (*config.POLE, alpha), (x, GROUND_Y), top, 8)
         self.screen.blit(layer, (0, 0))
@@ -76,13 +83,13 @@ class Window:
 
     # Dibuja una flecha en la punta del palo hacia donde fue el empujón
     def draw_nudge(self, state, direction):
-        x = self.to_px(state[0]) + POLE_PX * math.sin(state[2])
-        self.draw_arrow(x - direction * 120, GROUND_Y - POLE_PX * math.cos(state[2]), direction, config.POLE)
+        x, y = self.pole_top(state)
+        self.draw_arrow(x - direction * 120, y, direction, config.POLE)
 
-    # Escribe líneas de texto a partir de la columna x
-    def draw_text(self, lines, x=15):
+    # Escribe líneas de texto a partir de la posición (x, y)
+    def draw_text(self, lines, x=15, y=15):
         for i, line in enumerate(lines):
-            self.screen.blit(self.font.render(line, True, config.TEXT), (x, 15 + i * 30))
+            self.screen.blit(self.font.render(line, True, config.TEXT), (x, y + i * 30))
 
     # Muestra el cuadro y espera para mantener los FPS
     def end_frame(self):
