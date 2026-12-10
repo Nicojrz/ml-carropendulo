@@ -23,3 +23,9 @@ def step_env(env, action):
     state, _, fell, _, _ = env.step(action)
     reward = config.FALL_PENALTY if fell else 1.0 - config.CENTER_PENALTY * abs(state[0])
     return np.array(state, dtype=np.float64), reward, fell
+
+
+# Empuja el palo sumando velocidad angular hacia un lado (-1 izquierda, 1 derecha)
+def nudge_env(env, direction):
+    env.state[3] += direction * config.NUDGE
+    return np.array(env.state, dtype=np.float64)

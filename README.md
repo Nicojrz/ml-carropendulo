@@ -26,6 +26,7 @@ Un carro aprende a equilibrar un palo que inicia con velocidad aleatoria hacia u
 - Carga `models/policy.npy` (incluye un modelo ya entrenado).
 - Muestra un contador regresivo desde 30:00 y el resultado: ÉXITO o FALLÓ.
 - Muestra posición, velocidades, ángulo, acción (con flecha) y empujes cada 0.5 s; `v` los oculta o muestra.
+- Las flechas ← → dan empujones al palo para intentar desequilibrarlo.
 
 ## Estructura
 

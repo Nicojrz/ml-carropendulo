@@ -4,7 +4,7 @@ import time
 
 import config
 from agent import Policy
-from env import make_env, reset_env, step_env
+from env import make_env, nudge_env, reset_env, step_env
 from gui import Window
 
 
@@ -40,7 +40,12 @@ def test():
     init_vel, total_right, recent_right, recent_steps = state[3], 0, 0, 0
     start = last_info = time.time()
     info, push = [], None
+    nudges, last_nudge, nudge_dir = 0, -1.0, 0
     while window.handle_events():
+        if window.nudge and not fell and steps < config.TEST_STEPS:
+            state = nudge_env(env, window.nudge)
+            nudges, last_nudge, nudge_dir = nudges + 1, time.time(), window.nudge
+        window.nudge = 0
         target = min(time.time() - start, config.TEST_SECONDS) / config.DT
         while steps < target and not fell:
             action = policy.best_action(state)
@@ -59,7 +64,10 @@ def test():
         window.begin_frame()
         window.draw_cart(state)
         window.draw_text([f"Tiempo restante: {fmt(config.TEST_SECONDS - balanced)}",
-                          f"Tiempo equilibrado: {fmt(balanced)}", status, "v: parámetros   Esc: salir"])
+                          f"Tiempo equilibrado: {fmt(balanced)}", status, f"Empujones: {nudges}",
+                          "flechas: empujar   v: parámetros", "Esc: salir"])
+        if time.time() - last_nudge < config.INFO_REFRESH:
+            window.draw_nudge(state, nudge_dir)
         if window.show_info and push is not None:
             window.draw_force(state, push)
             window.draw_text(info, config.WIDTH // 2)

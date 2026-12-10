@@ -6,6 +6,7 @@ DT = 0.02                      # segundos por paso de CartPole
 TEST_SECONDS = 30 * 60         # duración de la prueba real
 TEST_STEPS = int(TEST_SECONDS / DT)
 INIT_ANG_VEL = (0.3, 1.0)      # rango de velocidad angular inicial (rad/s)
+NUDGE = 0.5                    # velocidad angular (rad/s) que agrega cada empujón con las flechas
 FALL_PENALTY = -10.0           # penalización al caer
 CENTER_PENALTY = 1.0           # penalización por metro lejos del centro
 
