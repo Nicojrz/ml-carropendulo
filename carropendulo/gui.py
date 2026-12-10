@@ -58,10 +58,18 @@ class Window:
         pygame.draw.line(layer, (*config.POLE, alpha), (x, GROUND_Y), top, 8)
         self.screen.blit(layer, (0, 0))
 
-    # Escribe líneas de texto en la esquina superior izquierda
-    def draw_text(self, lines):
+    # Dibuja una flecha junto al carro hacia donde empuja la acción
+    def draw_force(self, state, action):
+        x, sign = self.to_px(state[0]), 1 if action == 1 else -1
+        start, tip = x + sign * 35, x + sign * 85
+        pygame.draw.line(self.screen, config.FORCE, (start, GROUND_Y), (tip, GROUND_Y), 6)
+        pygame.draw.polygon(self.screen, config.FORCE,
+                            [(tip + sign * 12, GROUND_Y), (tip, GROUND_Y - 10), (tip, GROUND_Y + 10)])
+
+    # Escribe líneas de texto a partir de la columna x
+    def draw_text(self, lines, x=15):
         for i, line in enumerate(lines):
-            self.screen.blit(self.font.render(line, True, config.TEXT), (15, 15 + i * 30))
+            self.screen.blit(self.font.render(line, True, config.TEXT), (x, 15 + i * 30))
 
     # Muestra el cuadro y espera para mantener los FPS
     def end_frame(self):

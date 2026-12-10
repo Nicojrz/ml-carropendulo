@@ -19,13 +19,14 @@ CHECKS = 10                    # prueba greedy de 30 min simulados antes de guar
 GHOSTS = 8                     # generaciones anteriores mostradas como fantasmas
 
 # Ventana
-WIDTH, HEIGHT = 900, 450
+WIDTH, HEIGHT = 900, 560
 FPS = 50
 SCALE = 150                    # píxeles por metro
 BG = (245, 245, 240)
 CART = (40, 90, 160)
 POLE = (200, 80, 40)
 TEXT = (30, 30, 30)
+FORCE = (40, 150, 70)
 
 # Rutas
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "..", "models", "policy.npy")
